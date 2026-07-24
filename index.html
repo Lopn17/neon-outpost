@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#07111f" />
+  <title>NEON OUTPOST — Rework 6.0</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="game" aria-label="NEON OUTPOST survival game"></canvas>
+
+    <section id="hud" class="hidden" aria-live="polite">
+      <div class="hud-left">
+        <div class="brand-mini">NEON OUTPOST · <span id="character-text">NOVA STRIKER</span></div>
+        <div class="bar-row">
+          <span>HP</span>
+          <div class="bar"><div id="hp-fill" class="bar-fill hp"></div></div>
+          <strong id="hp-text">100 / 100</strong>
+        </div>
+        <div class="bar-row">
+          <span>XP</span>
+          <div class="bar"><div id="xp-fill" class="bar-fill xp"></div></div>
+          <strong id="level-text">LV 1</strong>
+        </div>
+        <div class="bar-row">
+          <span>DASH</span>
+          <div class="bar"><div id="dash-fill" class="bar-fill dash"></div></div>
+          <strong id="dash-text">READY</strong>
+        </div>
+        <div id="mana-row" class="bar-row hidden">
+          <span id="resource-label">MANA</span>
+          <div class="bar"><div id="mana-fill" class="bar-fill mana"></div></div>
+          <strong id="mana-text">100 / 100</strong>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div id="wave-text">WAVE 1</div>
+        <div id="timer-text">00:00</div>
+        <div id="kill-text">KILL 0</div>
+      </div>
+
+      <div class="hud-right">
+        <div>Skor <strong id="score-text">0</strong></div>
+        <div>Musuh <strong id="enemy-text">0</strong></div>
+        <div>High Score <strong id="high-score-text">0</strong></div>
+        <div>Karakter <strong id="character-hud-text">NOVA STRIKER</strong></div>
+        <div>Power <strong id="power-text">100%</strong></div>
+        <div>Sektor <strong id="sector-text">CORE OUTPOST</strong></div>
+        <div id="mode-row" class="hidden">Mode <strong id="mode-text">AUTO</strong></div>
+      </div>
+    </section>
+
+    <section id="skill-hud" class="hidden" aria-label="Skill aktif">
+      <button id="skill-q" class="skill-slot locked" type="button"><span class="skill-key">Q</span><span class="skill-name">STAR NOVA</span><span class="skill-cooldown">LOCKED</span></button>
+      <button id="skill-e" class="skill-slot locked" type="button"><span class="skill-key">E</span><span class="skill-name">SINGULARITY</span><span class="skill-cooldown">LOCKED</span></button>
+      <button id="skill-f" class="skill-slot locked" type="button"><span class="skill-key">F</span><span class="skill-name">OVERDRIVE</span><span class="skill-cooldown">LOCKED</span></button>
+      <button id="skill-c" class="skill-slot locked" type="button"><span class="skill-key">C</span><span class="skill-name">TEMPEST</span><span class="skill-cooldown">LOCKED</span></button>
+      <button id="skill-r" class="skill-slot engineer-extra hidden locked" type="button"><span class="skill-key">R</span><span class="skill-name">NANO FORGE</span><span class="skill-cooldown">LOCKED</span></button>
+      <button id="skill-t" class="skill-slot engineer-extra hidden locked" type="button"><span class="skill-key">T</span><span class="skill-name">MOBILE WAR FACTORY</span><span class="skill-cooldown">LOCKED</span></button>
+      <button id="skill-v" class="skill-slot ultimate-slot hidden locked" type="button"><span class="skill-key">V</span><span class="skill-name">INFINITE VOID</span><span class="skill-cooldown">LOCKED</span></button>
+    </section>
+
+    <section id="boss-hud" class="hidden">
+      <div id="boss-title" class="boss-title">☠ BOSS RAID · EARLY NERFED · LATE SCALING ☠</div>
+      <div class="boss-bar"><div id="boss-fill"></div></div>
+      <div id="boss-phase" class="boss-phase">FASE 1</div>
+    </section>
+
+    <section id="start-screen" class="overlay active">
+      <div class="front-bg-orb orb-a"></div>
+      <div class="front-bg-orb orb-b"></div>
+      <div class="front-bg-orb orb-c"></div>
+
+      <div class="panel hero-panel front-panel">
+        <div class="front-topbar">
+          <div class="front-badge">
+            <span class="pulse-dot"></span>
+            REBALANCE 6.0 ONLINE
+          </div>
+
+          <div class="front-version">
+            KING OF CALAMITY BUILD
+          </div>
+        </div>
+
+        <div class="front-hero-layout">
+          <div class="front-copy">
+            <div class="eyebrow">SURVIVAL ARENA · ENDLESS WAVES</div>
+
+            <h1 class="front-title">
+              NEON
+              <span>OUTPOST</span>
+            </h1>
+
+            <p class="front-subtitle">
+              Pilih hero, survive dari wave kecil sampai chaos total, kumpulkan upgrade,
+              lalu buktiin siapa yang paling tahan ketika boss dan monster mulai nggak punya sopan santun.
+            </p>
+
+            <div class="front-highlights">
+              <div class="highlight-card">
+                <strong>9</strong>
+                <span>Hero Playstyle</span>
+              </div>
+              <div class="highlight-card">
+                <strong>∞</strong>
+                <span>Endless Scaling</span>
+              </div>
+              <div class="highlight-card">
+                <strong>5</strong>
+                <span>Battle Sector</span>
+              </div>
+            </div>
+
+            <div class="front-action-row">
+              <button id="start-btn" class="primary-btn front-start-btn">
+                <span>MULAI MISI</span>
+                <small>Enter the Outpost</small>
+              </button>
+
+              <div class="front-mini-note">
+                <strong>Tip:</strong> pilih hero sesuai gaya main. Kalau ragu, Shadow.
+                Kalau mau rusuh, Cursed King. Kalau mau jadi pabrik berjalan, Engineer.
+              </div>
+            </div>
+          </div>
+
+          <div class="front-showcase">
+            <div class="showcase-ring"></div>
+            <div class="showcase-core">
+              <div class="core-glow"></div>
+              <div class="core-icon">⚡</div>
+            </div>
+
+            <div class="floating-stat stat-1">
+              <small>WAVE</small>
+              <strong>100+</strong>
+            </div>
+
+            <div class="floating-stat stat-2">
+              <small>BOSS</small>
+              <strong>ACTIVE</strong>
+            </div>
+
+            <div class="floating-stat stat-3">
+              <small>POWER</small>
+              <strong>ASCEND</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="front-section-head">
+          <div>
+            <span class="section-kicker">SELECT YOUR HERO</span>
+            <h2>Pilih karakter utama</h2>
+          </div>
+          <p>Setiap hero punya tempo sendiri. Ada yang langsung kuat, ada yang jadi monster kalau sudah scaling.</p>
+        </div>
+
+        <section class="character-select front-character-select" aria-label="Pilih karakter">
+          <button class="character-card selected" data-character="ship" type="button">
+            <span class="character-icon ship-icon">➤</span>
+            <span class="character-info">
+              <strong>NOVA STRIKER</strong>
+              <small>Balanced striker · aman buat start · damage stabil</small>
+            </span>
+            <span class="character-stats">EARLY ★★★★☆ · LATE ★★★★☆</span>
+          </button>
+
+          <button class="character-card" data-character="tank" type="button">
+            <span class="character-icon tank-icon">▣</span>
+            <span class="character-info">
+              <strong>AEGIS TANK</strong>
+              <small>HP tebal · ledakan terkontrol · susah tumbang</small>
+            </span>
+            <span class="character-stats">DEF ★★★★★ · DMG ★★★☆☆</span>
+          </button>
+
+          <button class="character-card" data-character="shadow" type="button">
+            <span class="character-icon shadow-icon">☾</span>
+            <span class="character-info">
+              <strong>SHADOW: PERFECT ECLIPSE</strong>
+              <small>Dash cepat · decoy · sustain dari skill</small>
+            </span>
+            <span class="character-stats">MOBILITY ★★★★★ · SKILL ★★★★★</span>
+          </button>
+
+          <button class="character-card" data-character="sorcerer" type="button">
+            <span class="character-icon sorcerer-icon">∞</span>
+            <span class="character-info">
+              <strong>SORCERER: PURPLE DOMINION</strong>
+              <small>Blue pull · Red burst · Maximum Purple</small>
+            </span>
+            <span class="character-stats">CONTROL ★★★★★ · BURST ★★★★☆</span>
+          </button>
+
+          <button class="character-card" data-character="necromancer" type="button">
+            <span class="character-icon necromancer-icon">☠</span>
+            <span class="character-info">
+              <strong>NECROMANCER: SOUL LEGION</strong>
+              <small>Bangkitkan pasukan · late game scaling gila</small>
+            </span>
+            <span class="character-stats">ARMY ★★★★★ · LATE ★★★★★★</span>
+          </button>
+
+          <button class="character-card" data-character="fighter" type="button">
+            <span class="character-icon fighter-icon">🎰</span>
+            <span class="character-info">
+              <strong>INVINCIBLE FIGHTER</strong>
+              <small>Shield layer · jackpot · close combat sustain</small>
+            </span>
+            <span class="character-stats">MELEE ★★★★★ · TIMING ★★★★★</span>
+          </button>
+
+          <button class="character-card" data-character="guardian" type="button">
+            <span class="character-icon guardian-icon">👊</span>
+            <span class="character-info">
+              <strong>GUARDIAN: ASTRAL DOMINATOR</strong>
+              <small>Dual fighter · sync damage · time stop</small>
+            </span>
+            <span class="character-stats">SYNC ★★★★★ · BOSS DPS ★★★★☆</span>
+          </button>
+
+          <button class="character-card" data-character="cursedking" type="button">
+            <span class="character-icon cursedking-icon">👑</span>
+            <span class="character-info">
+              <strong>CURSED KING</strong>
+              <small>Cleave dash · World Cut · Shrine · calamity mode</small>
+            </span>
+            <span class="character-stats">AOE ★★★★★★ · SUSTAIN ★★★★★</span>
+          </button>
+
+          <button class="character-card" data-character="engineer" type="button">
+            <span class="character-icon engineer-icon">⚙</span>
+            <span class="character-info">
+              <strong>ENGINEER: IRON ARCHITECT</strong>
+              <small>Turret · drone · satellite · future war base</small>
+            </span>
+            <span class="character-stats">SETUP ★★★★★ · SCALING ★★★★★★</span>
+          </button>
+        </section>
+
+        <div class="front-bottom-panel">
+          <div class="front-controls-card">
+            <span class="section-kicker">CONTROL</span>
+
+            <div class="controls-grid front-controls-grid">
+              <div><kbd>WASD</kbd><span>Move</span></div>
+              <div><kbd>Mouse</kbd><span>Aim</span></div>
+              <div><kbd>Click / Z</kbd><span>Attack</span></div>
+              <div><kbd>Space</kbd><span>Dash</span></div>
+              <div><kbd>Q / E</kbd><span>Skill</span></div>
+              <div><kbd>F / C</kbd><span>Power Skill</span></div>
+              <div><kbd>V</kbd><span>Ultimate</span></div>
+              <div><kbd>U</kbd><span>Auto Upgrade</span></div>
+            </div>
+          </div>
+
+          <div class="front-difficulty-card">
+            <span class="section-kicker">DIFFICULTY</span>
+
+            <div class="difficulty-row front-difficulty-row" role="group" aria-label="Pilih tingkat kesulitan">
+              <button class="difficulty selected" data-difficulty="normal">Normal</button>
+              <button class="difficulty" data-difficulty="hard">Sulit</button>
+              <button class="difficulty" data-difficulty="nightmare">Mimpi Buruk</button>
+              <button class="difficulty bossrush" data-difficulty="bossrush">⚔️ Boss Rush</button>
+            </div>
+
+            <p class="hint front-hint">
+              Early game dibuat lebih ramah, tapi jangan terlalu pede. Wave late game tetap bisa bikin hero S-tier terlihat seperti pegawai magang.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="upgrade-screen" class="overlay">
+      <div class="panel upgrade-panel">
+        <div id="upgrade-eyebrow" class="eyebrow">LEVEL NAIK</div>
+        <h2 id="upgrade-title">Pilih satu peningkatan</h2>
+        <div id="upgrade-options" class="upgrade-options"></div>
+      </div>
+    </section>
+
+    <section id="pause-screen" class="overlay">
+      <div class="panel compact-panel">
+        <div class="eyebrow">MISI DIJEDA</div>
+        <h2>PAUSE</h2>
+        <p>Tarik napas. Void juga sedang bingung.</p>
+        <button id="resume-btn" class="primary-btn">LANJUTKAN</button>
+        <button id="restart-btn-pause" class="secondary-btn">ULANGI MISI</button>
+      </div>
+    </section>
+
+    <section id="game-over-screen" class="overlay">
+      <div class="panel compact-panel">
+        <div class="eyebrow danger" id="game-over-eyebrow">SINYAL TERPUTUS</div>
+        <h2 id="game-over-title">MISI GAGAL</h2>
+        <p id="game-over-sub" class="game-over-sub"></p>
+        <div class="results">
+          <div><span>Waktu</span><strong id="final-time">00:00</strong></div>
+          <div><span>Gelombang</span><strong id="final-wave">1</strong></div>
+          <div><span>Skor</span><strong id="final-score">0</strong></div>
+          <div><span>Kill</span><strong id="final-kills">0</strong></div>
+        </div>
+        <button id="restart-btn" class="primary-btn">COBA LAGI</button>
+        <button id="menu-btn" class="secondary-btn">MENU UTAMA</button>
+      </div>
+    </section>
+
+    <div id="toast" aria-live="assertive"></div>
+
+    <button id="aim-mode-button" class="aim-mode-toggle auto hidden" type="button" aria-pressed="true" title="Tekan X untuk ganti aim mode">
+      <span class="aim-mode-key">X</span>
+      <span class="aim-mode-copy">
+        <small>AIM MODE</small>
+        <strong id="aim-mode-label">AUTO AIM</strong>
+      </span>
+    </button>
+
+    <button id="auto-attack-button" class="auto-attack-toggle inactive hidden" type="button" aria-pressed="false" title="Tekan Z untuk mengaktifkan Auto Attack">
+      <span class="auto-attack-key">Z</span>
+      <span class="auto-attack-copy">
+        <small>ATTACK MODE</small>
+        <strong id="auto-attack-label">AUTO ATTACK OFF</strong>
+      </span>
+    </button>
+
+
+    <button id="auto-upgrade-button" class="auto-upgrade-toggle inactive hidden" type="button" aria-pressed="false" title="Tekan U untuk mengaktifkan Auto Upgrade">
+      <span class="auto-upgrade-key">U</span>
+      <span class="auto-upgrade-copy">
+        <small>LEVEL MODE</small>
+        <strong id="auto-upgrade-label">AUTO UPGRADE OFF</strong>
+      </span>
+    </button>
+
+    <div id="mobile-controls" class="hidden" aria-hidden="true">
+      <div id="joystick-zone"><div id="joystick-knob"></div></div>
+      <button id="mobile-fire" aria-label="Tembak">FIRE</button>
+      <button id="mobile-dash" aria-label="Dash">DASH</button>
+      <button id="mobile-skill-q" class="mobile-skill" aria-label="Star Nova">Q</button>
+      <button id="mobile-skill-e" class="mobile-skill" aria-label="Singularity">E</button>
+      <button id="mobile-skill-f" class="mobile-skill" aria-label="Overdrive">F</button>
+      <button id="mobile-skill-c" class="mobile-skill" aria-label="Tempest">C</button>
+      <button id="mobile-skill-r" class="mobile-skill hidden" aria-label="Nano Forge">R</button>
+      <button id="mobile-skill-t" class="mobile-skill hidden" aria-label="Mobile War Factory">T</button>
+      <button id="mobile-skill-v" class="mobile-skill hidden" aria-label="Infinite Void">V</button>
+      <button id="mobile-mode" class="mobile-skill hidden" aria-label="Ganti mode Shadow">X</button>
+    </div>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
